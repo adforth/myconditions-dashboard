@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>My System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --bg2: #EDE9E2;
+    --surface: #FFFFFF;
+    --text: #1A1814;
+    --text2: #6B6760;
+    --text3: #9E9B96;
+    --border: rgba(26,24,20,0.1);
+    --border2: rgba(26,24,20,0.18);
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --amber: #8A5C0A;
+    --amber-light: #FEF3DC;
+    --purple: #4A3FA0;
+    --purple-light: #EEEDFE;
+    --coral: #8B3A20;
+    --coral-light: #FAECE7;
+    --blue: #1A5FA0;
+    --blue-light: #E6F1FB;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210; --bg2: #1C1916; --surface: #201D1A;
+      --text: #F0EDE8; --text2: #9E9B96; --text3: #6B6760;
+      --border: rgba(240,237,232,0.08); --border2: rgba(240,237,232,0.15);
+      --teal-light: #0A3D2F; --amber-light: #3D2800; --purple-light: #1E1A4A;
+      --coral-light: #3D1A0A; --blue-light: #0A2540;
+    }
+  }
+
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+  .header { padding: 2rem 1.5rem 1rem; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .greeting { font-family: var(--font-display); font-size: 28px; line-height: 1.2; }
+  .date-str { font-size: 13px; color: var(--text3); font-weight: 300; margin-top: 4px; }
+  .tuesday-btn { font-size: 12px; font-weight: 500; color: var(--teal); background: var(--teal-light); border: none; border-radius: 99px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+
+  .tabs { display: flex; padding: 0 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; overflow-x: auto; gap: 0; }
+  .tab { font-size: 13px; font-weight: 500; color: var(--text3); padding: 0.75rem 0; margin-right: 1.75rem; border-bottom: 2px solid transparent; cursor: pointer; background: none; border-top: none; border-left: none; border-right: none; white-space: nowrap; flex-shrink: 0; transition: color 0.15s, border-color 0.15s; }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+  .content { flex: 1; padding: 0 1.5rem 6rem; }
+  .section-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin: 0 0 0.875rem; }
+  .tab-section { margin-bottom: 2rem; }
+  .hint-text { font-size: 13px; color: var(--text3); margin-bottom: 1.25rem; line-height: 1.6; }
+
+  /* TODAY */
+  .feel-question { font-size: 17px; font-family: var(--font-display); font-style: italic; color: var(--text); margin-bottom: 1.25rem; line-height: 1.4; }
+  .feel-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.75rem; }
+  .feel-opt { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.875rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.15s; }
+  .feel-opt.selected { border-color: var(--teal); background: var(--teal-light); }
+  .feel-opt.selected .feel-label { color: var(--teal); }
+  .feel-emoji { font-size: 22px; margin-bottom: 4px; }
+  .feel-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+
+  .anchor-checks { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .anchor-check { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.875rem 1rem; cursor: pointer; transition: all 0.15s; }
+  .anchor-check.checked { border-color: var(--teal); background: var(--teal-light); }
+  .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .anchor-check.checked .check-circle { background: var(--teal); border-color: var(--teal); }
+  .check-mark { font-size: 12px; color: white; display: none; }
+  .anchor-check.checked .check-mark { display: block; }
+  .check-name { font-size: 14px; color: var(--text); }
+  .anchor-check.checked .check-name { color: var(--teal); font-weight: 500; }
+
+  .note-label { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 4px; }
+  .note-hint { font-size: 12px; color: var(--text3); margin-bottom: 0.625rem; line-height: 1.5; }
+  .note-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.875rem 1rem; font-family: var(--font-body); font-size: 14px; color: var(--text); line-height: 1.6; resize: none; min-height: 80px; transition: border-color 0.15s; }
+  .note-input:focus { outline: none; border-color: var(--border2); }
+  .note-input::placeholder { color: var(--text3); }
+
+  .save-btn { width: 100%; background: var(--text); color: var(--bg); border: none; border-radius: var(--radius-sm); padding: 0.875rem; font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.15s; margin-top: 1rem; }
+  .save-btn:hover { opacity: 0.85; }
+  .save-btn.saved { background: var(--teal); }
+
+  .streak-row { display: flex; gap: 6px; }
+  .streak-day { flex: 1; height: 36px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text3); font-weight: 500; }
+  .streak-day.active { background: var(--teal-light); border-color: var(--teal); color: var(--teal); }
+  .streak-day.today { border-width: 2px; }
+
+  /* ANCHORS */
+  .anchor-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.125rem; margin-bottom: 0.75rem; cursor: pointer; }
+  .anchor-top { display: flex; align-items: center; gap: 12px; }
+  .anchor-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .anchor-name { font-size: 15px; font-weight: 500; flex: 1; }
+  .anchor-tag { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; }
+  .anchor-chevron { font-size: 11px; color: var(--text3); transition: transform 0.2s; }
+  .anchor-card.expanded .anchor-chevron { transform: rotate(180deg); }
+  .anchor-body { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .anchor-card.expanded .anchor-body { display: block; }
+  .anchor-rule { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 0.625rem; padding-left: 0.75rem; border-left: 2px solid var(--border2); }
+  .anchor-rule:last-child { margin-bottom: 0; }
+  .rule-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+
+  .infra-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .infra-item { display: flex; align-items: flex-start; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.875rem 1rem; }
+  .infra-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+  .infra-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .infra-note { font-size: 12px; color: var(--text3); margin-top: 2px; line-height: 1.5; }
+
+  /* COMMITMENTS */
+  .commit-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 0.875rem; }
+  .commit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 0.625rem; }
+  .commit-name { font-size: 15px; font-weight: 500; }
+  .commit-status { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; flex-shrink: 0; }
+  .status-active { background: var(--amber-light); color: var(--amber); }
+  .status-ongoing { background: var(--bg2); color: var(--text3); }
+  .commit-desc { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 1rem; }
+  .commit-threads { display: flex; flex-direction: column; gap: 4px; }
+  .commit-thread { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text2); cursor: pointer; padding: 8px; border-radius: var(--radius-sm); transition: background 0.15s; }
+  .commit-thread:hover { background: var(--bg2); }
+  .thread-circle { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; transition: all 0.15s; }
+  .commit-thread.done .thread-circle { background: var(--teal); border-color: var(--teal); }
+  .thread-check { font-size: 10px; color: white; display: none; }
+  .commit-thread.done .thread-check { display: block; }
+  .thread-text { line-height: 1.5; }
+  .commit-thread.done .thread-text { color: var(--text3); text-decoration: line-through; }
+
+  /* WEEKLY REVIEW */
+  .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 0.875rem; }
+  .review-q { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 0.625rem; }
+  .review-input { width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem 0.875rem; font-family: var(--font-body); font-size: 13px; color: var(--text); line-height: 1.6; resize: none; min-height: 72px; transition: border-color 0.15s; }
+  .review-input:focus { outline: none; border-color: var(--border2); }
+  .review-input::placeholder { color: var(--text3); }
+  .review-week { font-size: 12px; color: var(--text3); margin-bottom: 1.25rem; }
+
+  /* RECORD */
+  .record-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .record-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.125rem; }
+  .record-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.625rem; }
+  .record-date { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .record-feel { font-size: 16px; }
+  .record-anchors { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 0.5rem; }
+  .record-anchor-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--teal-light); color: var(--teal); font-weight: 500; }
+  .record-note { font-size: 13px; color: var(--text2); line-height: 1.5; font-style: italic; }
+  .record-review { margin-top: 0.625rem; padding-top: 0.625rem; border-top: 1px solid var(--border); }
+  .record-review-row { margin-bottom: 6px; }
+  .record-review-q { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+  .record-review-a { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; line-height: 1.7; }
+
+  /* TUESDAY */
+  .tuesday-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+  .tuesday-modal.open { display: flex; }
+  .tuesday-sheet { background: var(--surface); border-radius: var(--radius) var(--radius) 0 0; padding: 1.5rem; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 99px; margin: 0 auto 1.5rem; }
+  .sheet-title { font-family: var(--font-display); font-size: 22px; margin-bottom: 0.25rem; }
+  .sheet-sub { font-size: 13px; color: var(--text3); font-style: italic; margin-bottom: 1.5rem; line-height: 1.5; }
+  .tuesday-moment { border-left: 2px solid var(--teal); padding: 0.5rem 0 0.5rem 1rem; margin-bottom: 1rem; }
+  .moment-time { font-size: 11px; font-weight: 500; color: var(--teal); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .moment-desc { font-size: 14px; color: var(--text2); line-height: 1.5; }
+  .sheet-close { width: 100%; background: var(--bg2); border: none; border-radius: var(--radius-sm); padding: 0.875rem; font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--text2); cursor: pointer; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="greeting" id="greeting">Good morning</div>
+        <div class="date-str" id="dateStr"></div>
+      </div>
+      <button class="tuesday-btn" onclick="openTuesday()">My Tuesday ↗</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('today',this)">Today</button>
+    <button class="tab" onclick="switchTab('anchors',this)">Anchors</button>
+    <button class="tab" onclick="switchTab('commitments',this)">Commitments</button>
+    <button class="tab" onclick="switchTab('review',this)">Weekly</button>
+    <button class="tab" onclick="switchTab('record',this)">Record</button>
+  </div>
+
+  <div class="content">
+
+    <!-- TODAY -->
+    <div id="tab-today">
+      <div class="tab-section">
+        <p class="feel-question">"Did I feel like myself today?"</p>
+        <div class="feel-options">
+          <div class="feel-opt" data-feel="yes" onclick="selectFeel('yes',this)"><div class="feel-emoji">😌</div><div class="feel-label">Yes</div></div>
+          <div class="feel-opt" data-feel="mostly" onclick="selectFeel('mostly',this)"><div class="feel-emoji">🙂</div><div class="feel-label">Mostly</div></div>
+          <div class="feel-opt" data-feel="no" onclick="selectFeel('no',this)"><div class="feel-emoji">😔</div><div class="feel-label">Not really</div></div>
+        </div>
+
+        <p class="section-label" style="margin-bottom:4px;">What showed up today</p>
+        <p class="note-hint" style="margin-bottom:0.875rem;">Not every anchor shows up every day — that's fine. Just notice what was present.</p>
+        <div class="anchor-checks">
+          <div class="anchor-check" data-anchor="learning" onclick="toggleAnchor(this)">
+            <div class="check-circle"><span class="check-mark">✓</span></div>
+            <span class="check-name">Learning — followed curiosity</span>
+          </div>
+          <div class="anchor-check" data-anchor="restoration" onclick="toggleAnchor(this)">
+            <div class="check-circle"><span class="check-mark">✓</span></div>
+            <span class="check-name">Restoration — time that refilled me</span>
+          </div>
+          <div class="anchor-check" data-anchor="gym" onclick="toggleAnchor(this)">
+            <div class="check-circle"><span class="check-mark">✓</span></div>
+            <span class="check-name">The gym</span>
+          </div>
+          <div class="anchor-check" data-anchor="spirit" onclick="toggleAnchor(this)">
+            <div class="check-circle"><span class="check-mark">✓</span></div>
+            <span class="check-name">Spirituality — one passage, one sentence</span>
+          </div>
+        </div>
+
+        <p class="note-label">One honest note <span style="font-weight:300;color:var(--text3)">(optional)</span></p>
+        <p class="note-hint">One sentence that's true right now — not a journal entry. "Felt depleted and I know why." "Good day, didn't overthink." "Same frustration again." The pattern shows up over time.</p>
+        <textarea class="note-input" id="dailyNote" placeholder="Whatever is true right now..."></textarea>
+        <button class="save-btn" id="saveBtn" onclick="saveToday()">Save today</button>
+      </div>
+
+      <div class="tab-section">
+        <p class="section-label" style="margin-bottom:0.75rem;">This week</p>
+        <div class="streak-row" id="streakRow"></div>
+      </div>
+    </div>
+
+    <!-- ANCHORS -->
+    <div id="tab-anchors" style="display:none">
+      <div class="tab-section">
+        <p class="section-label">Your four anchors</p>
+        <p class="hint-text">These are what restore you. They come first. They don't need justification.</p>
+
+        <div class="anchor-card" onclick="toggleCard(this)">
+          <div class="anchor-top">
+            <div class="anchor-dot" style="background:var(--teal)"></div>
+            <span class="anchor-name">Learning</span>
+            <span class="anchor-tag" style="background:var(--teal-light);color:var(--teal)">Curiosity-led</span>
+            <span class="anchor-chevron">▼</span>
+          </div>
+          <div class="anchor-body">
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--teal)">Rule</div>Follow the thread, not the feed. One topic at a time. When it stops feeling like play, put it down.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--teal)">Filter</div>Before a podcast or article: "I'm curious about this because..." If you can't finish it, skip it.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--teal)">Permission</div>Vibe coding, AI exploration, garden research — all count. No justification needed.</div>
+          </div>
+        </div>
+
+        <div class="anchor-card" onclick="toggleCard(this)">
+          <div class="anchor-top">
+            <div class="anchor-dot" style="background:var(--purple)"></div>
+            <span class="anchor-name">Restoration</span>
+            <span class="anchor-tag" style="background:var(--purple-light);color:var(--purple)">Daily</span>
+            <span class="anchor-chevron">▼</span>
+          </div>
+          <div class="anchor-body">
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--purple)">Daily</div>30 minutes before the house wakes. No phone, no role, no agenda. Just yours.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--purple)">Permission</div>Garden, cook, nap, sit outside. These are not lazy — they are the system working.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--purple)">Rule</div>TV is fine sometimes. Notice when you're collapsing vs restoring. Don't confuse the two.</div>
+          </div>
+        </div>
+
+        <div class="anchor-card" onclick="toggleCard(this)">
+          <div class="anchor-top">
+            <div class="anchor-dot" style="background:var(--coral)"></div>
+            <span class="anchor-name">The gym</span>
+            <span class="anchor-tag" style="background:var(--coral-light);color:var(--coral)">2x week min</span>
+            <span class="anchor-chevron">▼</span>
+          </div>
+          <div class="anchor-body">
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--coral)">Maintain</div>2 sessions per week minimum. Non-negotiable even in high-pressure seasons.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--coral)">Track lightly</div>Quarterly check on 3 markers only: strength, cardio, energy. Not a daily metric.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--coral)">Rule</div>No guilt for leaving work. The gym is not a reward for finishing — it's a condition for functioning.</div>
+          </div>
+        </div>
+
+        <div class="anchor-card" onclick="toggleCard(this)">
+          <div class="anchor-top">
+            <div class="anchor-dot" style="background:var(--blue)"></div>
+            <span class="anchor-name">Spirituality</span>
+            <span class="anchor-tag" style="background:var(--blue-light);color:var(--blue)">Min viable thread</span>
+            <span class="anchor-chevron">▼</span>
+          </div>
+          <div class="anchor-body">
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--blue)">Daily</div>One passage. One honest sentence about where you see it in your life right now. That's it.</div>
+            <div class="anchor-rule"><div class="rule-label" style="color:var(--blue)">Rule</div>When you miss it, pick it back up tomorrow. No guilt, no restarting. The thread doesn't break that easily.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-section">
+        <p class="section-label">Infrastructure — runs quietly</p>
+        <div class="infra-list">
+          <div class="infra-item"><span class="infra-icon">💼</span><div><div class="infra-name">Profession</div><div class="infra-note">AI pivot narrative in motion. LinkedIn and co-pursuit active. Quarterly growth review.</div></div></div>
+          <div class="infra-item"><span class="infra-icon">💰</span><div><div class="infra-name">Finances</div><div class="infra-note">Dashboard running monthly. Automate what can be. Monthly glance.</div></div></div>
+          <div class="infra-item"><span class="infra-icon">🏠</span><div><div class="infra-name">Household</div><div class="infra-note">Work toward shared systems. Decide your floor. Release the rest.</div></div></div>
+          <div class="infra-item"><span class="infra-icon">❤️</span><div><div class="infra-name">Longevity</div><div class="infra-note">Handled by gym anchor. Quarterly check on 3 markers only.</div></div></div>
+        </div>
+      </div>
+
+      <div class="tab-section">
+        <p class="section-label">Outcomes — trust these to flow</p>
+        <p class="hint-text">A restored you is a better father, husband, and leader. You don't manage these — you trust them.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text2)">Patience with your kids</span>
+          <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text2)">Presence in your marriage</span>
+          <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text2)">Emotional regulation</span>
+          <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text2)">Professional impact</span>
+          <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text2)">Energy at end of day</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMITMENTS -->
+    <div id="tab-commitments" style="display:none">
+      <div class="tab-section">
+        <p class="section-label">Two real commitments</p>
+        <p class="hint-text">Not an action plan. A reminder of the two things that need intentional attention beyond your anchors.</p>
+
+        <div class="commit-card">
+          <div class="commit-top">
+            <span class="commit-name">Career pivot</span>
+            <span class="commit-status status-active">In motion</span>
+          </div>
+          <p class="commit-desc">Building toward Director via AI-enabled transformation — helping organizations build the strategy, structure, and change capability to absorb AI. Two parallel tracks running. Stay vs. leave decision at month twelve.</p>
+          <div class="commit-threads">
+            <div class="commit-thread" id="thread-linkedin" onclick="toggleThread('linkedin')">
+              <div class="thread-circle"><span class="thread-check">✓</span></div>
+              <span class="thread-text">LinkedIn — updating profile to support AI pivot and strengthen external positioning</span>
+            </div>
+            <div class="commit-thread" id="thread-copursuit" onclick="toggleThread('copursuit')">
+              <div class="thread-circle"><span class="thread-check">✓</span></div>
+              <span class="thread-text">Internal co-pursuit — identify one partner in AI-transformation space and have the specific conversation</span>
+            </div>
+            <div class="commit-thread" id="thread-stayleave" onclick="toggleThread('stayleave')">
+              <div class="thread-circle"><span class="thread-check">✓</span></div>
+              <span class="thread-text">Stay vs. leave — hard decision point at month twelve. Don't let it drift.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="commit-card">
+          <div class="commit-top">
+            <span class="commit-name">Household partnership</span>
+            <span class="commit-status status-ongoing">Ongoing</span>
+          </div>
+          <p class="commit-desc">Moving toward genuine shared load — not carrying everything alone. Where true partnership isn't possible yet, decide your floor and release what's above it. Your peace shouldn't depend entirely on her response.</p>
+          <div class="commit-threads">
+            <div class="commit-thread" id="thread-convo" onclick="toggleThread('convo')">
+              <div class="thread-circle"><span class="thread-check">✓</span></div>
+              <span class="thread-text">The real conversation — about partnership and load. Have it from groundedness, not depletion.</span>
+            </div>
+            <div class="commit-thread" id="thread-floor" onclick="toggleThread('floor')">
+              <div class="thread-circle"><span class="thread-check">✓</span></div>
+              <span class="thread-text">Define your floor — what you genuinely can't live with, and what you can learn to release</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEEKLY REVIEW -->
+    <div id="tab-review" style="display:none">
+      <div class="tab-section">
+        <p class="section-label">Weekly review</p>
+        <p class="review-week" id="reviewWeekLabel"></p>
+        <p class="hint-text">Three honest questions. Under 10 minutes. The value is in the pattern over time, not any single answer.</p>
+
+        <div class="review-card">
+          <p class="review-q">1. Did my anchors get protected this week?</p>
+          <textarea class="review-input" id="review1" placeholder="What showed up, what didn't, and why..."></textarea>
+        </div>
+        <div class="review-card">
+          <p class="review-q">2. What depleted me most?</p>
+          <textarea class="review-input" id="review2" placeholder="Be specific — situations, patterns, moments..."></textarea>
+        </div>
+        <div class="review-card">
+          <p class="review-q">3. What do I want to do differently next week?</p>
+          <textarea class="review-input" id="review3" placeholder="One thing. Small enough to actually do..."></textarea>
+        </div>
+        <div class="review-card">
+          <p class="review-q">4. Was there a moment this week where work pulled me rather than me pushing myself into it?</p>
+          <textarea class="review-input" id="review4" placeholder="What was happening in that moment..."></textarea>
+        </div>
+
+        <button class="save-btn" id="saveReviewBtn" onclick="saveReview()">Save this week's review</button>
+      </div>
+    </div>
+
+    <!-- RECORD -->
+    <div id="tab-record" style="display:none">
+      <div class="tab-section">
+        <p class="section-label">Your record</p>
+        <p class="hint-text">Not a scorecard. A pattern over time.</p>
+        <div class="record-list" id="recordList">
+          <div class="empty-state">No entries yet.<br>Start with today.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TUESDAY MODAL -->
+<div class="tuesday-modal" id="tuesdayModal" onclick="closeTuesdayIfOutside(event)">
+  <div class="tuesday-sheet">
+    <div class="sheet-handle"></div>
+    <p class="sheet-title">Your Tuesday</p>
+    <p class="sheet-sub">Not a good day. Just a normal one. This is what we're building toward.</p>
+    <div class="tuesday-moment"><div class="moment-time">Before the house wakes</div><div class="moment-desc">Quiet time alone. Yours completely. No role to play.</div></div>
+    <div class="tuesday-moment"><div class="moment-time">Morning</div><div class="moment-desc">A calm school drop-off. Not rushed or short with them.</div></div>
+    <div class="tuesday-moment"><div class="moment-time">Midday</div><div class="moment-desc">The gym without guilt. Work is handled — systems and people in place.</div></div>
+    <div class="tuesday-moment"><div class="moment-time">At work</div><div class="moment-desc">Confident and making an impact. Learning fuels this.</div></div>
+    <div class="tuesday-moment"><div class="moment-time">Evening</div><div class="moment-desc">Not exhausted. A good meal enjoyed making. Downtime with the boys. Present.</div></div>
+    <button class="sheet-close" onclick="closeTuesday()">Close</button>
+  </div>
+</div>
+
+<script>
+  const ENTRIES_KEY = 'mysystem_v2_entries';
+  const REVIEWS_KEY = 'mysystem_v2_reviews';
+  const THREADS_KEY = 'mysystem_v2_threads';
+
+  let entries = [], reviews = {}, threads = {};
+  let todayState = { feel: null, anchors: [], note: '' };
+
+  function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+
+  function getWeekKey(dateStr) {
+    const d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+    const day = d.getDay();
+    const monday = new Date(d);
+    monday.setDate(d.getDate() - ((day + 6) % 7));
+    return monday.toISOString().split('T')[0];
+  }
+
+  function formatDate(iso) {
+    return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  function initHeader() {
+    const h = new Date().getHours();
+    document.getElementById('greeting').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('dateStr').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    document.getElementById('reviewWeekLabel').textContent = 'Week of ' + formatDate(getWeekKey());
+  }
+
+  function loadData() {
+    try { entries = JSON.parse(localStorage.getItem(ENTRIES_KEY)) || []; } catch(e) { entries = []; }
+    try { reviews = JSON.parse(localStorage.getItem(REVIEWS_KEY)) || {}; } catch(e) { reviews = {}; }
+    try { threads = JSON.parse(localStorage.getItem(THREADS_KEY)) || {}; } catch(e) { threads = {}; }
+
+    const existing = entries.find(e => e.date === getTodayKey());
+    if (existing) {
+      todayState = { feel: existing.feel, anchors: existing.anchors || [], note: existing.note || '' };
+      if (todayState.feel) document.querySelectorAll('.feel-opt').forEach(el => { if (el.dataset.feel === todayState.feel) el.classList.add('selected'); });
+      document.querySelectorAll('.anchor-check').forEach(el => { if (todayState.anchors.includes(el.dataset.anchor)) el.classList.add('checked'); });
+      if (todayState.note) document.getElementById('dailyNote').value = todayState.note;
+    }
+
+    Object.keys(threads).forEach(k => { if (threads[k]) { const el = document.getElementById('thread-' + k); if (el) el.classList.add('done'); } });
+
+    const wk = getWeekKey();
+    const saved = reviews[wk];
+    if (saved) {
+      if (saved.q1) document.getElementById('review1').value = saved.q1;
+      if (saved.q2) document.getElementById('review2').value = saved.q2;
+      if (saved.q3) document.getElementById('review3').value = saved.q3;
+      if (saved.q4) document.getElementById('review4').value = saved.q4;
+    }
+
+    renderStreak();
+    renderRecord();
+  }
+
+  function selectFeel(val, el) {
+    document.querySelectorAll('.feel-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    todayState.feel = val;
+  }
+
+  function toggleAnchor(el) {
+    const key = el.dataset.anchor;
+    el.classList.toggle('checked');
+    todayState.anchors = el.classList.contains('checked')
+      ? [...todayState.anchors.filter(a => a !== key), key]
+      : todayState.anchors.filter(a => a !== key);
+  }
+
+  function saveToday() {
+    todayState.note = document.getElementById('dailyNote').value.trim();
+    const key = getTodayKey();
+    const entry = { date: key, feel: todayState.feel, anchors: [...todayState.anchors], note: todayState.note };
+    const idx = entries.findIndex(e => e.date === key);
+    if (idx >= 0) entries[idx] = entry; else entries.unshift(entry);
+    try { localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries)); } catch(e) {}
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = 'Saved ✓'; btn.classList.add('saved');
+    setTimeout(() => { btn.textContent = 'Save today'; btn.classList.remove('saved'); }, 2000);
+    renderStreak(); renderRecord();
+  }
+
+  function saveReview() {
+    const wk = getWeekKey();
+    reviews[wk] = { q1: document.getElementById('review1').value.trim(), q2: document.getElementById('review2').value.trim(), q3: document.getElementById('review3').value.trim(), q4: document.getElementById('review4').value.trim() };
+    try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews)); } catch(e) {}
+    const btn = document.getElementById('saveReviewBtn');
+    btn.textContent = 'Saved ✓'; btn.classList.add('saved');
+    setTimeout(() => { btn.textContent = "Save this week's review"; btn.classList.remove('saved'); }, 2000);
+    renderRecord();
+  }
+
+  function toggleThread(key) {
+    const el = document.getElementById('thread-' + key);
+    if (!el) return;
+    el.classList.toggle('done');
+    threads[key] = el.classList.contains('done');
+    try { localStorage.setItem(THREADS_KEY, JSON.stringify(threads)); } catch(e) {}
+  }
+
+  function renderStreak() {
+    const row = document.getElementById('streakRow');
+    const days = ['M','T','W','T','F','S','S'];
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+    row.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const key = d.toISOString().split('T')[0];
+      const div = document.createElement('div');
+      div.className = 'streak-day' + (entries.some(e => e.date === key) ? ' active' : '') + (key === getTodayKey() ? ' today' : '');
+      div.textContent = days[i];
+      row.appendChild(div);
+    }
+  }
+
+  function renderRecord() {
+    const list = document.getElementById('recordList');
+    const anchorNames = { learning: 'Learning', restoration: 'Restoration', gym: 'Gym', spirit: 'Spirituality' };
+    const feelEmoji = { yes: '😌', mostly: '🙂', no: '😔' };
+    const allDates = [...new Set(entries.map(e => e.date))].sort().reverse();
+    if (!allDates.length && !Object.keys(reviews).length) { list.innerHTML = '<div class="empty-state">No entries yet.<br>Start with today.</div>'; return; }
+
+    const allKeys = [...new Set([...allDates, ...Object.keys(reviews).map(wk => {
+      const d = new Date(wk + 'T12:00:00'); d.setDate(d.getDate() + 6); return d.toISOString().split('T')[0];
+    })])].sort().reverse();
+
+    list.innerHTML = allKeys.slice(0, 40).map(date => {
+      const entry = entries.find(e => e.date === date);
+      const wk = getWeekKey(date);
+      const review = reviews[wk];
+      const hasReview = review && (review.q1 || review.q2 || review.q3);
+      if (!entry && !hasReview) return '';
+      return `<div class="record-item">
+        <div class="record-top">
+          <span class="record-date">${formatDate(date)}</span>
+          <span class="record-feel">${entry && entry.feel ? feelEmoji[entry.feel] : ''}</span>
+        </div>
+        ${entry && entry.anchors && entry.anchors.length ? `<div class="record-anchors">${entry.anchors.map(a=>`<span class="record-anchor-tag">${anchorNames[a]||a}</span>`).join('')}</div>` : ''}
+        ${entry && entry.note ? `<div class="record-note">"${entry.note}"</div>` : ''}
+        ${hasReview ? `<div class="record-review">
+          ${review.q1 ? `<div class="record-review-row"><div class="record-review-q">Anchors this week</div><div class="record-review-a">${review.q1}</div></div>` : ''}
+          ${review.q2 ? `<div class="record-review-row"><div class="record-review-q">What depleted me</div><div class="record-review-a">${review.q2}</div></div>` : ''}
+          ${review.q3 ? `<div class="record-review-row"><div class="record-review-q">Do differently</div><div class="record-review-a">${review.q3}</div></div>` : ''}
+          ${review.q4 ? `<div class="record-review-row"><div class="record-review-q">Work pulled me when</div><div class="record-review-a">${review.q4}</div></div>` : ''}
+        </div>` : ''}
+      </div>`;
+    }).filter(Boolean).join('');
+
+    if (!list.innerHTML) list.innerHTML = '<div class="empty-state">No entries yet.<br>Start with today.</div>';
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).style.display = 'block';
+    btn.classList.add('active');
+  }
+
+  function toggleCard(el) { el.classList.toggle('expanded'); }
+  function openTuesday() { document.getElementById('tuesdayModal').classList.add('open'); }
+  function closeTuesday() { document.getElementById('tuesdayModal').classList.remove('open'); }
+  function closeTuesdayIfOutside(e) { if (e.target === document.getElementById('tuesdayModal')) closeTuesday(); }
+
+  initHeader();
+  loadData();
+</script>
+</body>
+</html>
