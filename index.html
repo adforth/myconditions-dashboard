@@ -372,7 +372,7 @@
       <div class="tab-section">
         <p class="section-label">Weekly review</p>
         <p class="review-week" id="reviewWeekLabel"></p>
-        <p class="hint-text">Three honest questions. Under 10 minutes. The value is in the pattern over time, not any single answer.</p>
+        <p class="hint-text">Four honest questions. Under 10 minutes. The value is in the pattern over time, not any single answer.</p>
 
         <div class="review-card">
           <p class="review-q">1. Did my anchors get protected this week?</p>
@@ -432,7 +432,7 @@
   let entries = [], reviews = {}, threads = {};
   let todayState = { feel: null, anchors: [], note: '' };
 
-  function getTodayKey() { return new Date().toISOString().split('T')[0]; }
+  function getTodayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 
   function getWeekKey(dateStr) {
     const d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
