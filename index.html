@@ -547,26 +547,58 @@
     const list = document.getElementById('recordList');
     const anchorNames = { learning: 'Learning', restoration: 'Restoration', gym: 'Gym', spirit: 'Spirituality' };
     const feelEmoji = { yes: '😌', mostly: '🙂', no: '😔' };
-    const allDates = [...new Set(entries.map(e => e.date))].sort().reverse();
-    if (!allDates.length && !Object.keys(reviews).length) { list.innerHTML = '<div class="empty-state">No entries yet.<br>Start with today.</div>'; return; }
 
-    const allKeys = [...new Set([...allDates, ...Object.keys(reviews).map(wk => {
-      const d = new Date(wk + 'T12:00:00'); d.setDate(d.getDate() + 6); return d.toISOString().split('T')[0];
-    })])].sort().reverse();
+    // Build a combined list of items — daily entries and weekly reviews as separate items
+    const items = [];
 
-    list.innerHTML = allKeys.slice(0, 40).map(date => {
-      const entry = entries.find(e => e.date === date);
-      const wk = getWeekKey(date);
+    // Add daily entries
+    entries.forEach(e => items.push({ type: 'day', date: e.date, entry: e }));
+
+    // Add weekly reviews as standalone items keyed to their Monday date
+    Object.keys(reviews).forEach(wk => {
+      const r = reviews[wk];
+      if (r && (r.q1 || r.q2 || r.q3 || r.q4)) {
+        // Check if there's already a daily entry for this week that will show the review
+        // If not, add it as a standalone weekly review item
+        const hasEntryThisWeek = entries.some(e => getWeekKey(e.date) === wk);
+        if (!hasEntryThisWeek) {
+          items.push({ type: 'week', date: wk, review: r });
+        }
+      }
+    });
+
+    // Sort by date descending
+    items.sort((a, b) => b.date.localeCompare(a.date));
+
+    if (!items.length) { list.innerHTML = '<div class="empty-state">No entries yet.<br>Start with today.</div>'; return; }
+
+    list.innerHTML = items.slice(0, 40).map(item => {
+      if (item.type === 'week') {
+        const r = item.review;
+        return `<div class="record-item">
+          <div class="record-top">
+            <span class="record-date">Week of ${formatDate(item.date)}</span>
+            <span style="font-size:11px;color:var(--text3);font-weight:500;">Weekly</span>
+          </div>
+          <div class="record-review">
+            ${r.q1 ? `<div class="record-review-row"><div class="record-review-q">Anchors this week</div><div class="record-review-a">${r.q1}</div></div>` : ''}
+            ${r.q2 ? `<div class="record-review-row"><div class="record-review-q">What depleted me</div><div class="record-review-a">${r.q2}</div></div>` : ''}
+            ${r.q3 ? `<div class="record-review-row"><div class="record-review-q">Do differently</div><div class="record-review-a">${r.q3}</div></div>` : ''}
+            ${r.q4 ? `<div class="record-review-row"><div class="record-review-q">Work pulled me when</div><div class="record-review-a">${r.q4}</div></div>` : ''}
+          </div>
+        </div>`;
+      }
+      const entry = item.entry;
+      const wk = getWeekKey(entry.date);
       const review = reviews[wk];
-      const hasReview = review && (review.q1 || review.q2 || review.q3);
-      if (!entry && !hasReview) return '';
+      const hasReview = review && (review.q1 || review.q2 || review.q3 || review.q4);
       return `<div class="record-item">
         <div class="record-top">
-          <span class="record-date">${formatDate(date)}</span>
-          <span class="record-feel">${entry && entry.feel ? feelEmoji[entry.feel] : ''}</span>
+          <span class="record-date">${formatDate(entry.date)}</span>
+          <span class="record-feel">${entry.feel ? feelEmoji[entry.feel] : ''}</span>
         </div>
-        ${entry && entry.anchors && entry.anchors.length ? `<div class="record-anchors">${entry.anchors.map(a=>`<span class="record-anchor-tag">${anchorNames[a]||a}</span>`).join('')}</div>` : ''}
-        ${entry && entry.note ? `<div class="record-note">"${entry.note}"</div>` : ''}
+        ${entry.anchors && entry.anchors.length ? `<div class="record-anchors">${entry.anchors.map(a=>`<span class="record-anchor-tag">${anchorNames[a]||a}</span>`).join('')}</div>` : ''}
+        ${entry.note ? `<div class="record-note">"${entry.note}"</div>` : ''}
         ${hasReview ? `<div class="record-review">
           ${review.q1 ? `<div class="record-review-row"><div class="record-review-q">Anchors this week</div><div class="record-review-a">${review.q1}</div></div>` : ''}
           ${review.q2 ? `<div class="record-review-row"><div class="record-review-q">What depleted me</div><div class="record-review-a">${review.q2}</div></div>` : ''}
